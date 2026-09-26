@@ -512,6 +512,64 @@ void SaveGameWithName(u8string_view name)
     }
 }
 
+void QuickSaveGame()
+{
+    u8string baseName;
+    if (!gCurrentLoadedPath.empty())
+    {
+        baseName = Path::GetFileNameWithoutExtension(gCurrentLoadedPath);
+    }
+    else if (!gScenarioSavePath.empty())
+    {
+        baseName = Path::GetFileNameWithoutExtension(gScenarioSavePath);
+    }
+    else
+    {
+        baseName = getGameState().park.name;
+    }
+
+    if (baseName.empty())
+    {
+        baseName = u8"Save Game";
+    }
+
+    size_t len = baseName.length();
+    size_t numDigits = 0;
+    while (numDigits < len && std::isdigit(static_cast<unsigned char>(baseName[len - 1 - numDigits])))
+    {
+        numDigits++;
+    }
+
+    u8string newFileName;
+    if (numDigits > 0 && (len - 1 - numDigits < len) && baseName[len - 1 - numDigits] == ' ')
+    {
+        int val = std::stoi(baseName.substr(len - numDigits));
+        u8string prefix = baseName.substr(0, len - 1 - numDigits);
+        newFileName = prefix + u8" " + std::to_string(val + 1);
+    }
+    else
+    {
+        newFileName = baseName + u8" 2";
+    }
+
+    auto& env = GetContext()->GetPlatformEnvironment();
+    auto savesDir = env.GetDirectoryPath(DirBase::user, DirId::saves);
+    auto savePath = Path::Combine(savesDir, newFileName + u8".park");
+
+    SaveGameWithName(savePath);
+    gScenarioSavePath = savePath;
+    gFirstTimeSaving = false;
+}
+
+void QuickLoadGame()
+{
+    auto mostRecentSave = GetContext()->GetMostRecentSavePath();
+    if (!mostRecentSave.empty())
+    {
+        GetContext()->LoadParkFromFile(mostRecentSave);
+    }
+}
+
 std::unique_ptr<Intent> CreateSaveGameAsIntent()
 {
     auto name = Path::GetFileNameWithoutExtension(gScenarioSavePath);

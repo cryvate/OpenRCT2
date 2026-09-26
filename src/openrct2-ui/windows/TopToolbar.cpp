@@ -93,20 +93,22 @@ namespace OpenRCT2::Ui::Windows
     {
         DDIDX_NEW_GAME = 0,
         DDIDX_LOAD_GAME = 1,
-        // separator
-        DDIDX_SAVE_GAME = 3,
-        DDIDX_SAVE_GAME_AS = 4,
-        // separator
-        DDIDX_SCREENSHOT = 6,
-        DDIDX_GIANT_SCREENSHOT = 7,
-        // separator
-        DDIDX_ABOUT = 9,
-        DDIDX_FILE_BUG_ON_GITHUB = 10,
-        DDIDX_UPDATE_AVAILABLE = 11,
-        DDIDX_OPTIONS = 12,
-        // separator
-        DDIDX_QUIT_TO_MENU = 14,
-        DDIDX_EXIT_OPENRCT2 = 15,
+        DDIDX_QUICK_LOAD = 2,
+        // separator = 3
+        DDIDX_SAVE_GAME = 4,
+        DDIDX_SAVE_GAME_AS = 5,
+        DDIDX_QUICK_SAVE = 6,
+        // separator = 7
+        DDIDX_SCREENSHOT = 8,
+        DDIDX_GIANT_SCREENSHOT = 9,
+        // separator = 10
+        DDIDX_ABOUT = 11,
+        DDIDX_FILE_BUG_ON_GITHUB = 12,
+        DDIDX_UPDATE_AVAILABLE = 13,
+        DDIDX_OPTIONS = 14,
+        // separator = 15
+        DDIDX_QUIT_TO_MENU = 16,
+        DDIDX_EXIT_OPENRCT2 = 17,
     };
 
     enum TopToolbarViewMenuDdidx
@@ -598,9 +600,11 @@ namespace OpenRCT2::Ui::Windows
             {
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_NEW_GAME);
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_LOAD_GAME);
+                gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(u8"Quick load");
                 gDropdown.items[numItems++] = Dropdown::Separator();
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_SAVE_GAME);
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_SAVE_GAME_AS);
+                gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(u8"Quick save");
                 gDropdown.items[numItems++] = Dropdown::Separator();
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_SCREENSHOT);
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_GIANT_SCREENSHOT);
@@ -913,15 +917,15 @@ namespace OpenRCT2::Ui::Windows
             {
                 case WIDX_FILE_MENU:
 
-                    // New game is only available in the normal game. Skip one position to avoid incorrect mappings in the menus
-                    // of the other modes.
                     if (gLegacyScene == LegacyScene::scenarioEditor)
-                        selectedIndex += 1;
-
-                    // Quicksave is only available in the normal game. Skip one position to avoid incorrect mappings in the
-                    // menus of the other modes.
-                    if (gLegacyScene == LegacyScene::scenarioEditor && selectedIndex > DDIDX_LOAD_GAME)
-                        selectedIndex += 1;
+                    {
+                        if (selectedIndex == 0)
+                            selectedIndex = DDIDX_LOAD_GAME;
+                        else if (selectedIndex == 2)
+                            selectedIndex = DDIDX_SAVE_GAME_AS;
+                        else if (selectedIndex >= 4)
+                            selectedIndex += (DDIDX_SCREENSHOT - 4);
+                    }
 
                     // Track designer and track designs manager start with Screenshot, not Load/save
                     if (isInTrackDesignerOrManager())
@@ -946,6 +950,10 @@ namespace OpenRCT2::Ui::Windows
                             GameActions::Execute(&loadOrQuitAction, gameState);
                             break;
                         }
+                        case DDIDX_QUICK_LOAD:
+                            ToolCancel();
+                            QuickLoadGame();
+                            break;
                         case DDIDX_SAVE_GAME:
                             ToolCancel();
                             SaveGame();
@@ -964,6 +972,10 @@ namespace OpenRCT2::Ui::Windows
                                 ToolCancel();
                                 SaveGameAs();
                             }
+                            break;
+                        case DDIDX_QUICK_SAVE:
+                            ToolCancel();
+                            QuickSaveGame();
                             break;
                         case DDIDX_ABOUT:
                             ContextOpenWindow(WindowClass::about);
