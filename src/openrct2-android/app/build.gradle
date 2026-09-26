@@ -59,7 +59,7 @@ android {
     if (!project.hasProperty('skipNativeBuild')) {
         externalNativeBuild {
             cmake {
-                version = "4.0.3"
+                version = "3.22.1+"
                 path = 'src/main/CMakeLists.txt'
             }
         }

@@ -10,9 +10,19 @@ if [[ -z "$OUTPUT_DIR" ]]; then
 fi
 
 if ! command -v gxc >/dev/null 2>&1; then
-    echo "ERROR: gxc not found in PATH." >&2
-    echo "Download gxc from https://github.com/OpenRCT2/libsawyer/releases" >&2
-    exit 1
+    echo "gxc not found in PATH. Downloading pre-built graphics .dat files..." >&2
+    VERSION="0.5.5"
+    RELEASE_URL="https://github.com/OpenRCT2/OpenRCT2/releases/download/v${VERSION}/OpenRCT2-v${VERSION}-android.apk"
+    TMP_APK="$(mktemp)"
+    trap 'rm -f "$TMP_APK"' EXIT
+    curl -fL "$RELEASE_URL" -o "$TMP_APK"
+    mkdir -p "$OUTPUT_DIR"
+    unzip -pq "$TMP_APK" assets/openrct2/data/g2.dat > "$OUTPUT_DIR/g2.dat"
+    unzip -pq "$TMP_APK" assets/openrct2/data/palettes.dat > "$OUTPUT_DIR/palettes.dat"
+    unzip -pq "$TMP_APK" assets/openrct2/data/fonts.dat > "$OUTPUT_DIR/fonts.dat"
+    unzip -pq "$TMP_APK" assets/openrct2/data/tracks.dat > "$OUTPUT_DIR/tracks.dat"
+    echo "Successfully downloaded graphics .dat files." >&2
+    exit 0
 fi
 
 mkdir -p "$OUTPUT_DIR"
