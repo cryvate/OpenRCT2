@@ -1016,6 +1016,33 @@ namespace OpenRCT2
             Config::Save();
         }
 
+        u8string GetMostRecentSavePath()
+        {
+            auto savesDir = _env->GetDirectoryPath(DirBase::user, DirId::saves);
+            if (savesDir.empty())
+            {
+                return {};
+            }
+
+            auto filter = Path::Combine(savesDir, u8"*.park;*.sv6;*.sc6;*.sc4;*.sv4;*.sv7;*.sea");
+            auto scanner = Path::scanDirectory(filter, true);
+
+            uint64_t newestTime = 0;
+            u8string newestPath;
+
+            while (scanner->next())
+            {
+                const auto& fileInfo = scanner->getFileInfo();
+                if (fileInfo.lastModified > newestTime)
+                {
+                    newestTime = fileInfo.lastModified;
+                    newestPath = scanner->getPath();
+                }
+            }
+
+            return newestPath;
+        }
+
         void SwitchToStartUpScene()
         {
             StringId message = kStringIdNone;
@@ -1027,9 +1054,15 @@ namespace OpenRCT2
                     gOpenRCT2StartupAction = StartupAction::none;
                 }
             }
-            else
+            else if (gOpenRCT2StartupAction == StartupAction::title || gOpenRCT2StartupAction == StartupAction::intro)
             {
-                if ((gOpenRCT2StartupAction == StartupAction::title) && Config::Get().general.playIntro)
+                auto mostRecentSave = GetMostRecentSavePath();
+                if (!mostRecentSave.empty())
+                {
+                    gOpenRCT2StartupAction = StartupAction::open;
+                    String::set(gOpenRCT2StartupActionPath, sizeof(gOpenRCT2StartupActionPath), mostRecentSave.c_str());
+                }
+                else if (gOpenRCT2StartupAction == StartupAction::title && Config::Get().general.playIntro)
                 {
                     gOpenRCT2StartupAction = StartupAction::intro;
                 }
