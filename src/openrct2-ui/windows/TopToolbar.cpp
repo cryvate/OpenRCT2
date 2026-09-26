@@ -101,12 +101,11 @@ namespace OpenRCT2::Ui::Windows
         DDIDX_GIANT_SCREENSHOT = 7,
         // separator
         DDIDX_ABOUT = 9,
-        DDIDX_FILE_BUG_ON_GITHUB = 10,
-        DDIDX_UPDATE_AVAILABLE = 11,
-        DDIDX_OPTIONS = 12,
+        DDIDX_UPDATE_AVAILABLE = 10,
+        DDIDX_OPTIONS = 11,
         // separator
-        DDIDX_QUIT_TO_MENU = 14,
-        DDIDX_EXIT_OPENRCT2 = 15,
+        DDIDX_QUIT_TO_MENU = 13,
+        DDIDX_EXIT_OPENRCT2 = 14,
     };
 
     enum TopToolbarViewMenuDdidx
@@ -559,7 +558,6 @@ namespace OpenRCT2::Ui::Windows
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_GIANT_SCREENSHOT);
                 gDropdown.items[numItems++] = Dropdown::Separator();
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_ABOUT);
-                gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_FILE_BUG_ON_GITHUB);
 
                 if (GetContext()->HasNewVersionInfo())
                     gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_UPDATE_AVAILABLE);
@@ -584,7 +582,6 @@ namespace OpenRCT2::Ui::Windows
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_GIANT_SCREENSHOT);
                 gDropdown.items[numItems++] = Dropdown::Separator();
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_ABOUT);
-                gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_FILE_BUG_ON_GITHUB);
 
                 if (GetContext()->HasNewVersionInfo())
                     gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_UPDATE_AVAILABLE);
@@ -606,7 +603,6 @@ namespace OpenRCT2::Ui::Windows
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_GIANT_SCREENSHOT);
                 gDropdown.items[numItems++] = Dropdown::Separator();
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_ABOUT);
-                gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_FILE_BUG_ON_GITHUB);
 
                 if (GetContext()->HasNewVersionInfo())
                     gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_UPDATE_AVAILABLE);
@@ -977,16 +973,6 @@ namespace OpenRCT2::Ui::Windows
                         case DDIDX_GIANT_SCREENSHOT:
                             ScreenshotGiant();
                             break;
-                        case DDIDX_FILE_BUG_ON_GITHUB:
-                        {
-                            std::string url = "https://github.com/OpenRCT2/OpenRCT2/issues/new?"
-                                              "assignees=&labels=bug&template=bug_report.yaml";
-                            // Automatically fill the "OpenRCT2 build" input
-                            auto versionStr = String::urlEncode(gVersionInfoFull);
-                            url.append("&f299dd2a20432827d99b648f73eb4649b23f8ec98d158d6f82b81e43196ee36b=" + versionStr);
-                            GetContext()->GetUiContext().OpenURL(url);
-                        }
-                        break;
                         case DDIDX_UPDATE_AVAILABLE:
                             ContextOpenWindowView(WindowView::newVersionInfo);
                             break;
