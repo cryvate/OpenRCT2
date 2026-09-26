@@ -600,11 +600,11 @@ namespace OpenRCT2::Ui::Windows
             {
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_NEW_GAME);
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_LOAD_GAME);
-                gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(u8"Quick load");
+                gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(u8"Quick Load");
                 gDropdown.items[numItems++] = Dropdown::Separator();
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_SAVE_GAME);
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_SAVE_GAME_AS);
-                gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(u8"Quick save");
+                gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(u8"Quick Save");
                 gDropdown.items[numItems++] = Dropdown::Separator();
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_SCREENSHOT);
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_GIANT_SCREENSHOT);

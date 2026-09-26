@@ -515,7 +515,7 @@ void SaveGameWithName(u8string_view name)
 void QuickSaveGame()
 {
     u8string baseName;
-    if (!gCurrentLoadedPath.empty())
+    if (!gIsAutosaveLoaded && !gCurrentLoadedPath.empty())
     {
         baseName = Path::GetFileNameWithoutExtension(gCurrentLoadedPath);
     }
@@ -523,12 +523,13 @@ void QuickSaveGame()
     {
         baseName = Path::GetFileNameWithoutExtension(gScenarioSavePath);
     }
-    else
+
+    if (baseName.empty() || baseName.starts_with(u8"autosave"))
     {
         baseName = getGameState().park.name;
     }
 
-    if (baseName.empty())
+    if (baseName.empty() || baseName.starts_with(u8"autosave"))
     {
         baseName = u8"Save Game";
     }

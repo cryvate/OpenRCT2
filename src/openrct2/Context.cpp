@@ -962,11 +962,18 @@ namespace OpenRCT2
 
             while (scanner->next())
             {
+                const auto& path = scanner->getPath();
+                const auto fileName = Path::GetFileName(path);
+                if (fileName.starts_with(u8"autosave") || path.find(u8"autosave") != u8string::npos)
+                {
+                    continue;
+                }
+
                 const auto& fileInfo = scanner->getFileInfo();
                 if (fileInfo.lastModified > newestTime)
                 {
                     newestTime = fileInfo.lastModified;
-                    newestPath = scanner->getPath();
+                    newestPath = path;
                 }
             }
 
