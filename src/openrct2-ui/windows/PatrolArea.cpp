@@ -62,7 +62,7 @@ namespace OpenRCT2::Ui::Windows
             widgetsSetHoldable(*this, { WIDX_INCREMENT, WIDX_DECREMENT });
             WindowInitScrollWidgets(*this);
             WindowPushOthersBelow(*this);
-            gLandToolSize = 4;
+            gLandToolSize = 1;
         }
 
         void onClose() override
