@@ -107,7 +107,6 @@ namespace OpenRCT2::Ui::Windows
         DDIDX_OPTIONS = 13,
         // separator = 14
         DDIDX_QUIT_TO_MENU = 15,
-        DDIDX_EXIT_OPENRCT2 = 16,
     };
 
     enum TopToolbarViewMenuDdidx
@@ -571,8 +570,6 @@ namespace OpenRCT2::Ui::Windows
                     gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_QUIT_ROLLERCOASTER_DESIGNER);
                 else
                     gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_QUIT_TRACK_DESIGNS_MANAGER);
-
-                gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_EXIT_OPENRCT2);
             }
             else if (gLegacyScene == LegacyScene::scenarioEditor)
             {
@@ -591,7 +588,6 @@ namespace OpenRCT2::Ui::Windows
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_OPTIONS);
                 gDropdown.items[numItems++] = Dropdown::Separator();
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_QUIT_SCENARIO_EDITOR);
-                gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_EXIT_OPENRCT2);
             }
             else
             {
@@ -614,7 +610,6 @@ namespace OpenRCT2::Ui::Windows
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_OPTIONS);
                 gDropdown.items[numItems++] = Dropdown::Separator();
                 gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_QUIT_TO_MENU);
-                gDropdown.items[numItems++] = Dropdown::PlainMenuLabel(STR_EXIT_OPENRCT2);
             }
 
             WindowDropdownShowText(
@@ -998,9 +993,6 @@ namespace OpenRCT2::Ui::Windows
                             GameActions::Execute(&loadOrQuitAction, gameState);
                             break;
                         }
-                        case DDIDX_EXIT_OPENRCT2:
-                            ContextQuit();
-                            break;
                     }
                     break;
                 case WIDX_CHEATS:
