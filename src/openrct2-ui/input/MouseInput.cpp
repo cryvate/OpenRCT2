@@ -59,6 +59,7 @@ namespace OpenRCT2
     static uint8_t _currentScrollArea;
 
     ScreenCoordsXY gInputDragLast;
+    static ScreenCoordsXY _viewportDragStartCoords;
 
     uint32_t gTooltipCloseTimeout;
     WidgetRef gTooltipWidget;
@@ -387,22 +388,32 @@ namespace OpenRCT2
                             break;
                         }
 
-                        if (!gInputFlags.has(InputFlag::leftMousePressed))
-                            break;
-
-                        if (w->classification != _dragWidget.windowClassification || w->number != _dragWidget.windowNumber
-                            || !gInputFlags.has(InputFlag::toolActive))
+                        if (gInputFlags.has(InputFlag::toolActive))
                         {
-                            break;
-                        }
+                            if (!gInputFlags.has(InputFlag::leftMousePressed))
+                                break;
 
-                        w = windowMgr->FindByNumber(gCurrentToolWidget.windowClassification, gCurrentToolWidget.windowNumber);
-                        if (w == nullptr)
+                            if (w->classification != _dragWidget.windowClassification || w->number != _dragWidget.windowNumber)
+                            {
+                                break;
+                            }
+
+                            w = windowMgr->FindByNumber(gCurrentToolWidget.windowClassification, gCurrentToolWidget.windowNumber);
+                            if (w == nullptr)
+                            {
+                                break;
+                            }
+
+                            w->onToolDrag(gCurrentToolWidget.widgetIndex, screenCoords);
+                        }
+                        else
                         {
-                            break;
+                            const CursorState* cursorState = ContextGetCursorState();
+                            if (cursorState->touch || Config::Get().interface.touchEnhancements)
+                            {
+                                InputViewportDragContinue();
+                            }
                         }
-
-                        w->onToolDrag(gCurrentToolWidget.widgetIndex, screenCoords);
                         break;
                     case MouseState::leftRelease:
                         _inputState = InputState::reset;
@@ -417,9 +428,24 @@ namespace OpenRCT2
                                     w->onToolUp(gCurrentToolWidget.widgetIndex, screenCoords);
                                 }
                             }
-                            else if (!gInputFlags.has(InputFlag::leftMousePressed))
+                            else
                             {
-                                ViewportInteractionLeftClick(screenCoords);
+                                const CursorState* cursorState = ContextGetCursorState();
+                                bool isTouch = cursorState->touch || Config::Get().interface.touchEnhancements;
+                                if (isTouch)
+                                {
+                                    auto diff = screenCoords - _viewportDragStartCoords;
+                                    bool shortDrag = std::abs(diff.x) <= 5 && std::abs(diff.y) <= 5;
+                                    bool shortTime = _ticksSinceDragStart.has_value() && (gCurrentRealTimeTicks - _ticksSinceDragStart.value() < 500);
+                                    if (shortDrag && shortTime)
+                                    {
+                                        ViewportInteractionLeftClick(screenCoords);
+                                    }
+                                }
+                                else if (!gInputFlags.has(InputFlag::leftMousePressed))
+                                {
+                                    ViewportInteractionLeftClick(screenCoords);
+                                }
                             }
                         }
                         break;
@@ -1089,6 +1115,8 @@ namespace OpenRCT2
             case WidgetType::viewport:
                 _inputState = InputState::viewportLeft;
                 gInputDragLast = screenCoords;
+                _viewportDragStartCoords = screenCoords;
+                _ticksSinceDragStart = gCurrentRealTimeTicks;
                 _dragWidget.windowClassification = windowClass;
                 _dragWidget.windowNumber = windowNumber;
                 if (gInputFlags.has(InputFlag::toolActive))
