@@ -946,6 +946,40 @@ namespace OpenRCT2
             return false;
         }
 
+        u8string GetMostRecentSavePath() final override
+        {
+            auto savesDir = _env->GetDirectoryPath(DirBase::user, DirId::saves);
+            if (savesDir.empty())
+            {
+                return {};
+            }
+
+            auto filter = Path::Combine(savesDir, u8"*.park;*.sv6;*.sc6;*.sc4;*.sv4;*.sv7;*.sea");
+            auto scanner = Path::scanDirectory(filter, true);
+
+            uint64_t newestTime = 0;
+            u8string newestPath;
+
+            while (scanner->next())
+            {
+                const auto& path = scanner->getPath();
+                const auto fileName = Path::GetFileName(path);
+                if (fileName.starts_with(u8"autosave") || path.find(u8"autosave") != u8string::npos)
+                {
+                    continue;
+                }
+
+                const auto& fileInfo = scanner->getFileInfo();
+                if (fileInfo.lastModified > newestTime)
+                {
+                    newestTime = fileInfo.lastModified;
+                    newestPath = path;
+                }
+            }
+
+            return newestPath;
+        }
+
     private:
         bool HasObjectsThatUseFallbackImages()
         {

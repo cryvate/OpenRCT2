@@ -81,6 +81,8 @@ void PauseToggle();
 bool GameIsPaused();
 bool GameIsNotPaused();
 void SaveGame();
+void QuickSaveGame();
+void QuickLoadGame();
 std::unique_ptr<OpenRCT2::Intent> CreateSaveGameAsIntent();
 void SaveGameAs();
 void SaveGameCmd(u8string_view name = {});

@@ -120,6 +120,7 @@ namespace OpenRCT2
         virtual void CloseProgress() = 0;
 
         virtual bool LoadParkFromFile(const u8string& path, bool loadTitleScreenOnFail = false, bool asScenario = false) = 0;
+        virtual u8string GetMostRecentSavePath() = 0;
         virtual bool LoadParkFromStream(
             IStream* stream, const std::string& path, bool loadTitleScreenFirstOnFail = false, bool asScenario = false)
             = 0;
